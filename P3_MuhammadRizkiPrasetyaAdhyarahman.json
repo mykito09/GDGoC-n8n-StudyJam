@@ -1,0 +1,666 @@
+{
+  "name": "P3 Workflow Lengkap",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "voucher-1",
+              "name": "voucher",
+              "value": "DISKON20",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2000,
+        -368
+      ],
+      "id": "04bf6f80-4ab8-487f-9679-1c449914bb0f",
+      "name": "Kode Voucher"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3-flash-preview",
+          "mode": "list",
+          "cachedResultName": "Gemini 3 Flash Preview"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Buatkan balasan singkat dan ramah untuk pelanggan bernama {{ $('Format Input').item.json.Nama }} yang memberikan review positif: \"{{ $('Format Input').item.json.Review }}\". Sertakan juga kode voucher apresiasi: {{ $json.voucher }}."
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        2240,
+        -368
+      ],
+      "id": "c1161650-e177-44f2-8d71-7a382e88c6b1",
+      "name": "AI Reply Positif",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Vt6HxPfq1uemeTtl",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fmt-pos-1",
+              "name": "status",
+              "value": "success",
+              "type": "string"
+            },
+            {
+              "id": "fmt-pos-2",
+              "name": "kategori",
+              "value": "POSITIF",
+              "type": "string"
+            },
+            {
+              "id": "fmt-pos-3",
+              "name": "voucher",
+              "value": "={{ $('Kode Voucher').item.json.voucher }}",
+              "type": "string"
+            },
+            {
+              "id": "fmt-pos-4",
+              "name": "balasan",
+              "value": "={{ $json.content.parts[0].text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2512,
+        -368
+      ],
+      "id": "b08f4c01-e893-45a7-b55f-ef026a00fd48",
+      "name": "Format Positif"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3-flash-preview",
+          "mode": "list",
+          "cachedResultName": "Gemini 3 Flash Preview"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Buatkan balasan sopan dan berterima kasih atas masukan pelanggan bernama {{ $('Format Input').item.json.Nama }} dengan review netral: \"{{ $('Format Input').item.json.Review }}\"."
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        2128,
+        -176
+      ],
+      "id": "a0a30b08-70c7-4ff9-bdd6-373989506609",
+      "name": "AI Reply Netral",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Vt6HxPfq1uemeTtl",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fmt-net-1",
+              "name": "status",
+              "value": "success",
+              "type": "string"
+            },
+            {
+              "id": "fmt-net-2",
+              "name": "kategori",
+              "value": "NETRAL",
+              "type": "string"
+            },
+            {
+              "id": "fmt-net-3",
+              "name": "balasan",
+              "value": "={{ $json.content.parts[0].text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2400,
+        -176
+      ],
+      "id": "0f50a695-c892-485a-b112-9f68bee0313b",
+      "name": "Format Netral"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3-flash-preview",
+          "mode": "list",
+          "cachedResultName": "Gemini 3 Flash Preview"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Buatkan balasan permohonan maaf yang empatik dan solutif untuk pelanggan bernama {{ $('Format Input').item.json.Nama }} yang memberikan keluhan/review negatif: \"{{ $('Format Input').item.json.Review }}\"."
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        2128,
+        32
+      ],
+      "id": "94876f96-56dc-4bcb-82cb-7c01add6bca6",
+      "name": "AI Reply Negatif",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Vt6HxPfq1uemeTtl",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fmt-neg-1",
+              "name": "status",
+              "value": "success",
+              "type": "string"
+            },
+            {
+              "id": "fmt-neg-2",
+              "name": "kategori",
+              "value": "NEGATIF",
+              "type": "string"
+            },
+            {
+              "id": "fmt-neg-3",
+              "name": "balasan",
+              "value": "={{ $json.content.parts[0].text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2400,
+        32
+      ],
+      "id": "071b4f57-2366-4def-a655-e2e78750b185",
+      "name": "Format Negatif"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fmt-spam-1",
+              "name": "status",
+              "value": "ignored",
+              "type": "string"
+            },
+            {
+              "id": "fmt-spam-2",
+              "name": "kategori",
+              "value": "SPAM",
+              "type": "string"
+            },
+            {
+              "id": "fmt-spam-3",
+              "name": "balasan",
+              "value": "Review terdeteksi sebagai spam dan tidak diproses.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        2272,
+        224
+      ],
+      "id": "afd8c810-5a1f-46c6-ac25-84134a0e89a4",
+      "name": "Format Spam"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3-flash-preview",
+          "mode": "list",
+          "cachedResultName": "Gemini 3 Flash Preview"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "={{ $json.Review }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "systemMessage": "Kamu adalah sistem klasifikasi sentimen review pelanggan. Klasifikasikan review yang diberikan ke dalam salah satu dari empat kategori berikut: POSITIF, NETRAL, NEGATIF, atau SPAM. Balas HANYA dengan satu kata kategori tersebut dalam huruf kapital tanpa tanda baca atau penjelasan tambahan."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1472,
+        -128
+      ],
+      "id": "346231ea-d313-456e-8885-644a111083ee",
+      "name": "AI Reviewer",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "Vt6HxPfq1uemeTtl",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.content.parts[0].text.trim() }}",
+                    "rightValue": "POSITIF",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "id": "cond-positif"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "POSITIF"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.content.parts[0].text.trim() }}",
+                    "rightValue": "NETRAL",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "id": "cond-netral"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "NETRAL"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.content.parts[0].text.trim() }}",
+                    "rightValue": "NEGATIF",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "id": "cond-negatif"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "NEGATIF"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.content.parts[0].text.trim() }}",
+                    "rightValue": "SPAM",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "id": "cond-spam"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "SPAM"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        1744,
+        -128
+      ],
+      "id": "a6d4925d-ded5-4143-99d7-d3120725ddd5",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2768,
+        -128
+      ],
+      "id": "00efed04-1b06-454a-bc93-09e939fb8390",
+      "name": "Respond"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7dfd0947-d84f-465a-98fb-0d51204c1ec3",
+              "name": "status",
+              "value": "success",
+              "type": "string"
+            },
+            {
+              "id": "d760835b-12e7-43c5-bb49-b546bceeb9a3",
+              "name": "Nama",
+              "value": "={{ $json.body.Nama }}",
+              "type": "string"
+            },
+            {
+              "id": "34903617-542a-46e2-a09f-f56c1b121cfc",
+              "name": "Review",
+              "value": "={{ $json.body.Review }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1248,
+        -128
+      ],
+      "id": "2bc46400-435a-42ab-b4be-cdd07df556fe",
+      "name": "Format Input"
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "P3",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        1024,
+        -128
+      ],
+      "id": "7fd715d2-8445-47af-b9f3-c1acadd3c7df",
+      "name": "Input Webhook",
+      "webhookId": "134426eb-2f83-4ccf-9e61-f0b0e2ba006c"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Kode Voucher": {
+      "main": [
+        [
+          {
+            "node": "AI Reply Positif",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Reply Positif": {
+      "main": [
+        [
+          {
+            "node": "Format Positif",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Positif": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Reply Netral": {
+      "main": [
+        [
+          {
+            "node": "Format Netral",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Netral": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Reply Negatif": {
+      "main": [
+        [
+          {
+            "node": "Format Negatif",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Negatif": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Spam": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Reviewer": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Kode Voucher",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Reply Netral",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Reply Negatif",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format Spam",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format Spam",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Input": {
+      "main": [
+        [
+          {
+            "node": "AI Reviewer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Input Webhook": {
+      "main": [
+        [
+          {
+            "node": "Format Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "a6fd1e0c-91ad-4201-b90a-58338fec8804",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "0d748de5f5d9f0ae5c76694c1c3dc703916ca4eb18720eff27ea1537505f3c57"
+  },
+  "nodeGroups": [],
+  "id": "QhozR8aKrSllLlCt",
+  "tags": []
+}
