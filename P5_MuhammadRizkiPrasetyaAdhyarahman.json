@@ -1,0 +1,427 @@
+{
+  "name": "P5_TugasAkhir",
+  "nodes": [
+    {
+      "parameters": {
+        "trigger": [
+          "message"
+        ],
+        "watchWorkspace": true,
+        "options": {}
+      },
+      "id": "ee4d1e52-fe8d-4672-b246-b2e271c1071b",
+      "name": "Input User",
+      "type": "n8n-nodes-base.slackTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        144
+      ],
+      "webhookId": "962e8d15-ec43-4881-b944-2c61b42747e3",
+      "credentials": {
+        "slackApi": {
+          "id": "lgWn6GFOPuQ2Nnw3",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "anti-loop-cond-1",
+              "leftValue": "={{ !!$json.user && !!$json.text && !$json.bot_id && $json.channel_type === 'im' && !['message_changed','message_deleted','bot_message','channel_join','channel_leave'].includes($json.subtype) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "8ef97693-ae62-4ba4-b9ad-a63484b4c0a8",
+      "name": "Anti-Loop Filter",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        240,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "cond-jadwal",
+                    "leftValue": "={{ $json.text.toLowerCase() }}",
+                    "rightValue": "jadwal",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Jadwal_Prioritas"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "cond-tugas",
+                    "leftValue": "={{ $json.text.toLowerCase() }}",
+                    "rightValue": "tugas",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Pecah_Tugas"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "4baa5e0b-8b3e-4fcb-af9e-45f9cd7e0a6f",
+      "name": "Switch Mode",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        496,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "mode-jadwal-1",
+              "name": "mode",
+              "value": "JADWAL_PRIORITAS",
+              "type": "string"
+            },
+            {
+              "id": "mode-jadwal-2",
+              "name": "pesan",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "46c40997-b74f-4779-8109-366becc0b8f1",
+      "name": "Set Mode Jadwal",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        752,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "mode-tugas-1",
+              "name": "mode",
+              "value": "PECAH_TUGAS",
+              "type": "string"
+            },
+            {
+              "id": "mode-tugas-2",
+              "name": "pesan",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a107f3ac-127e-43f6-a1a1-cda0be7a933e",
+      "name": "Set Mode Tugas",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        752,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "mode-umum-1",
+              "name": "mode",
+              "value": "RINGKAS_UMUM",
+              "type": "string"
+            },
+            {
+              "id": "mode-umum-2",
+              "name": "pesan",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7b648039-1748-4a2b-bb6e-95926bce1399",
+      "name": "Set Mode Umum",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        752,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Mode: {{ $json.mode }}\nPesan User: {{ $json.pesan }}",
+        "options": {
+          "systemMessage": "Kamu adalah asisten jadwal dan manajemen tugas harian yang ringkas, terstruktur, dan praktis.\nWaktu saat ini: {{ $now.setLocale('id').format('cccc, dd MMMM yyyy HH:mm') }} WIB.\n\nTugasmu berdasarkan Mode:\n1. JADWAL_PRIORITAS: Susun urutan prioritas dan estimasi blok waktu belajar/kerja secara realistis.\n2. PECAH_TUGAS: Pecah tugas atau target besar menjadi daftar langkah kecil yang langsung bisa dikerjakan.\n3. RINGKAS_UMUM: Rangkum catatan pendek atau jawab pertanyaan perencanaan harian secara rapi.\n\nAturan:\n- Jawab langsung ke inti, padat, dan actionable menggunakan poin singkat.\n- Jangan mengarang jadwal atau tenggat yang tidak disebutkan user; jika ada informasi penting yang kurang, ajukan maksimal 2 pertanyaan singkat.\n- Gunakan format Slack (*tebal* dengan satu bintang, hindari heading besar)."
+        }
+      },
+      "id": "a4bd513c-4fc8-49f9-8029-bd4c8782d2e7",
+      "name": "AI Agent Jadwal",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1056,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "8a4723c0-a2d1-4dd7-8419-6448ede85078",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        976,
+        384
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "Gateway credits",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Input User').item.json.user }}",
+        "contextWindowLength": 10
+      },
+      "id": "3ac77502-87a3-4987-847c-fdbb14aeec9b",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        1168,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "select": "user",
+        "user": {
+          "__rl": true,
+          "value": "={{ $('Input User').item.json.user }}",
+          "mode": "id"
+        },
+        "text": "={{ $json.output }}",
+        "otherOptions": {}
+      },
+      "id": "7661d440-3e69-44a4-a45a-6bf21649b29a",
+      "name": "Balas DM Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.7,
+      "position": [
+        1408,
+        144
+      ],
+      "webhookId": "063cb538-90ea-46b5-8909-73fbe5441659",
+      "credentials": {
+        "slackApi": {
+          "id": "lgWn6GFOPuQ2Nnw3",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Input User": {
+      "main": [
+        [
+          {
+            "node": "Anti-Loop Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anti-Loop Filter": {
+      "main": [
+        [
+          {
+            "node": "Switch Mode",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch Mode": {
+      "main": [
+        [
+          {
+            "node": "Set Mode Jadwal",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set Mode Tugas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set Mode Umum",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Mode Jadwal": {
+      "main": [
+        [
+          {
+            "node": "AI Agent Jadwal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Mode Tugas": {
+      "main": [
+        [
+          {
+            "node": "AI Agent Jadwal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Mode Umum": {
+      "main": [
+        [
+          {
+            "node": "AI Agent Jadwal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent Jadwal",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent Jadwal",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent Jadwal": {
+      "main": [
+        [
+          {
+            "node": "Balas DM Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "21814ff2-22eb-420f-88b9-f8304798e5a0",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2992fd2eaec2e534c9034cb166a93518833273e8210d076de114c2bd0e11e496"
+  },
+  "nodeGroups": [],
+  "id": "KxA2Ub6vSTQ1x5Ov",
+  "tags": []
+}
